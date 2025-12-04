@@ -1,0 +1,281 @@
+Notepad++ v8.8.8 new features, regression fixes & bug-fixes:
+
+ 1. Add Notepad++ MSI (x64) for enterprise IT deployment.
+ 2. Security enhancement: Prevent Notepad++ updater from being hijacked.
+ 3. Fix multi-selection crash (regression) when smart highlighting is enabled.
+ 4. Add tab label length limitation option to have reasonable tab width.
+ 5. Improve the performance of saving session on exit.           
+ 6. Fix Distraction free mode disabling tab bar hiding regression.
+ 7. Add text scale support.
+ 8. Fix switching among some encoding not working issue.
+ 9. Fix Notepad++ not handle system default code page UTF-8 well.
+10. Improve Rust handling: keywords and autoCompletion.
+
+
+Get more info on
+https://notepad-plus-plus.org/downloads/v8.8.8/
+
+
+Included plugins:
+
+ 1.  NppExport v0.4
+ 2.  Converter v4.7
+ 3.  Mime Tool v3.1
+
+
+Updater (Installer only):
+
+* WinGUp (for Notepad++) v5.3.7
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoshoni Weather Balloon Flight</title>
+  <!-- Import CesiumJS -->
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Roboto', sans-serif;
+      background: #000;
+    }
+
+    #cesiumContainer {
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Dashboard Overlay */
+    #dashboard {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(30, 30, 30, 0.85);
+      color: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 5px solid #00d2ff;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      z-index: 100;
+      min-width: 200px;
+    }
+
+    #dashboard h2 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #00d2ff;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .stat-label {
+      color: #aaa;
+    }
+
+    .stat-value {
+      font-weight: bold;
+      font-family: monospace;
+      font-size: 15px;
+    }
+
+    /* Control Buttons */
+    #controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: rgba(30, 30, 30, 0.9);
+      color: white;
+      border: 1px solid #555;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #444;
+      border-color: #00d2ff;
+      color: #00d2ff;
+    }
+
+    .btn.active {
+      background: #00d2ff;
+      color: #000;
+      border-color: #00d2ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cesiumContainer"></div>
+
+  <!-- Data Dashboard -->
+  <div id="dashboard">
+    <h2>Flight Telemetry</h2>
+    <div class="stat-row">
+      <span class="stat-label">Altitude:</span>
+      <span class="stat-value" id="disp-alt">-- m</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Speed:</span>
+      <span class="stat-value" id="disp-speed">-- mph</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Temperature:</span>
+      <span class="stat-value" id="disp-temp">-- °C</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Pressure:</span>
+      <span class="stat-value" id="disp-press">-- mBar</span>
+    </div>
+    <div style="margin-top: 10px; font-size: 12px; color: #777;">
+      Shoshoni School Project
+    </div>
+  </div>
+
+  <!-- Camera Controls -->
+  <div id="controls">
+    <button class="btn" onclick="viewWholeFlight()">Overview</button>
+    <button class="btn" onclick="trackBalloon()" id="btn-track">Follow Balloon</button>
+  </div>
+
+  <script>
+    // 1. The Data (Embedded from Python processing)
+    // Downsampled for performance while maintaining path fidelity
+    const flightData = [{"lon":-108.117172,"lat":43.245937,"alt":1481.0,"time":"2025-11-19T16:37:08Z","temp":12.31,"pressure":855.04,"speed":0.44},{"lon":-108.119453,"lat":43.245995,"alt":1702.8,"time":"2025-11-19T16:37:54Z","temp":8.63,"pressure":832.14,"speed":7.32},{"lon":-108.119918,"lat":43.24633,"alt":1951.6,"time":"2025-11-19T16:38:44Z","temp":8.63,"pressure":806.84,"speed":7.07},{"lon":-108.119728,"lat":43.247005,"alt":2196.3,"time":"2025-11-19T16:39:34Z","temp":8.25,"pressure":782.87,"speed":4.08},{"lon":-108.120391,"lat":43.248032,"alt":2459.8,"time":"2025-11-19T16:40:24Z","temp":7.5,"pressure":757.9,"speed":1.49},{"lon":-108.120246,"lat":43.248276,"alt":2711.6,"time":"2025-11-19T16:41:14Z","temp":6.44,"pressure":734.61,"speed":4.77},{"lon":-108.120315,"lat":43.248707,"alt":2970.5,"time":"2025-11-19T16:42:04Z","temp":4.5,"pressure":711.36,"speed":4.03},{"lon":-108.119338,"lat":43.249741,"alt":3225.3,"time":"2025-11-19T16:42:54Z","temp":4.06,"pressure":689.02,"speed":8.32},{"lon":-108.115882,"lat":43.251293,"alt":3497.8,"time":"2025-11-19T16:43:44Z","temp":2.81,"pressure":665.7,"speed":15.33},{"lon":-108.11045,"lat":43.252529,"alt":3756.4,"time":"2025-11-19T16:44:34Z","temp":2.25,"pressure":644.2,"speed":28.2},{"lon":-108.103401,"lat":43.25375,"alt":4008.1,"time":"2025-11-19T16:45:24Z","temp":-0.25,"pressure":623.73,"speed":25.13},{"lon":-108.096908,"lat":43.254288,"alt":4278.5,"time":"2025-11-19T16:46:14Z","temp":-1.75,"pressure":602.44,"speed":22.92},{"lon":-108.089126,"lat":43.254803,"alt":4520.4,"time":"2025-11-19T16:47:04Z","temp":-3.06,"pressure":583.79,"speed":26.96},{"lon":-108.080207,"lat":43.255714,"alt":4799.9,"time":"2025-11-19T16:47:54Z","temp":-5.56,"pressure":562.78,"speed":32.69},{"lon":-108.071159,"lat":43.257545,"alt":5061.1,"time":"2025-11-19T16:48:44Z","temp":-6.19,"pressure":543.62,"speed":36.75},{"lon":-108.062843,"lat":43.259758,"alt":5293.2,"time":"2025-11-19T16:49:34Z","temp":-5.88,"pressure":527.27,"speed":34.18},{"lon":-108.054039,"lat":43.262451,"alt":5508.0,"time":"2025-11-19T16:50:24Z","temp":-8.13,"pressure":512.44,"speed":32.78},{"lon":-108.043457,"lat":43.264275,"alt":5674.5,"time":"2025-11-19T16:51:14Z","temp":-8.0,"pressure":501.05,"speed":41.7},{"lon":-108.03408,"lat":43.266212,"alt":5868.9,"time":"2025-11-19T16:52:04Z","temp":-8.75,"pressure":488.24,"speed":37.17},{"lon":-108.02391,"lat":43.268742,"alt":6112.8,"time":"2025-11-19T16:52:54Z","temp":-9.69,"pressure":472.33,"speed":41.36},{"lon":-108.015609,"lat":43.27224,"alt":6370.0,"time":"2025-11-19T16:53:44Z","temp":-12.81,"pressure":455.93,"speed":35.44},{"lon":-108.005256,"lat":43.27478,"alt":6598.9,"time":"2025-11-19T16:54:34Z","temp":-12.13,"pressure":441.96,"speed":43.7},{"lon":-107.994056,"lat":43.277725,"alt":6836.6,"time":"2025-11-19T16:55:24Z","temp":-14.63,"pressure":427.63,"speed":39.38},{"lon":-107.983283,"lat":43.280964,"alt":7101.1,"time":"2025-11-19T16:56:14Z","temp":-16.31,"pressure":412.16,"speed":40.25},{"lon":-107.972885,"lat":43.283218,"alt":7317.0,"time":"2025-11-19T16:57:04Z","temp":-17.19,"pressure":399.81,"speed":42.4},{"lon":-107.962188,"lat":43.286034,"alt":7521.8,"time":"2025-11-19T16:57:54Z","temp":-18.19,"pressure":388.35,"speed":41.92},{"lon":-107.950683,"lat":43.289875,"alt":7738.3,"time":"2025-11-19T16:58:44Z","temp":-19.19,"pressure":376.54,"speed":42.83},{"lon":-107.941131,"lat":43.293343,"alt":7992.3,"time":"2025-11-19T16:59:34Z","temp":-23.0,"pressure":363.0,"speed":33.84},{"lon":-107.931968,"lat":43.295517,"alt":8174.2,"time":"2025-11-19T17:00:24Z","temp":-23.81,"pressure":353.56,"speed":35.63},{"lon":-107.922019,"lat":43.297573,"alt":8368.8,"time":"2025-11-19T17:01:14Z","temp":-24.13,"pressure":343.65,"speed":35.78},{"lon":-107.912757,"lat":43.300652,"alt":8561.6,"time":"2025-11-19T17:02:04Z","temp":-26.0,"pressure":334.0,"speed":38.39},{"lon":-107.904571,"lat":43.303669,"alt":8787.1,"time":"2025-11-19T17:02:54Z","temp":-25.75,"pressure":322.98,"speed":32.24},{"lon":-107.89785,"lat":43.30761,"alt":9004.0,"time":"2025-11-19T17:03:44Z","temp":-25.75,"pressure":312.69,"speed":38.06},{"lon":-107.890708,"lat":43.310841,"alt":9219.4,"time":"2025-11-19T17:04:34Z","temp":-29.13,"pressure":302.66,"speed":27.29},{"lon":-107.882553,"lat":43.314861,"alt":9451.3,"time":"2025-11-19T17:05:24Z","temp":-31.25,"pressure":292.12,"speed":37.58},{"lon":-107.873565,"lat":43.319466,"alt":9642.7,"time":"2025-11-19T17:06:14Z","temp":-31.69,"pressure":283.72,"speed":50.34},{"lon":-107.863037,"lat":43.324421,"alt":9799.2,"time":"2025-11-19T17:07:04Z","temp":-31.06,"pressure":277.04,"speed":41.62},{"lon":-107.853027,"lat":43.328957,"alt":9966.7,"time":"2025-11-19T17:07:54Z","temp":-29.81,"pressure":270.03,"speed":45.81},{"lon":-107.840888,"lat":43.332699,"alt":10155.6,"time":"2025-11-19T17:08:44Z","temp":-27.69,"pressure":262.35,"speed":44.58},{"lon":-107.830696,"lat":43.336784,"alt":10393.6,"time":"2025-11-19T17:09:34Z","temp":-30.13,"pressure":252.88,"speed":38.85},{"lon":-107.821548,"lat":43.340397,"alt":10635.2,"time":"2025-11-19T17:10:24Z","temp":-31.69,"pressure":243.67,"speed":44.05},{"lon":-107.812225,"lat":43.344898,"alt":10817.4,"time":"2025-11-19T17:11:14Z","temp":-29.69,"pressure":236.89,"speed":41.39},{"lon":-107.80413,"lat":43.349178,"alt":10969.8,"time":"2025-11-19T17:12:04Z","temp":-31.13,"pressure":231.44,"speed":34.21},{"lon":-107.795829,"lat":43.352451,"alt":11131.4,"time":"2025-11-19T17:12:54Z","temp":-31.5,"pressure":225.76,"speed":38.64},{"lon":-107.786445,"lat":43.354851,"alt":11295.3,"time":"2025-11-19T17:13:44Z","temp":-30.5,"pressure":220.12,"speed":32.12},{"lon":-107.779785,"lat":43.356266,"alt":11476.5,"time":"2025-11-19T17:14:34Z","temp":-30.63,"pressure":214.13,"speed":24.55},{"lon":-107.773124,"lat":43.357967,"alt":11638.1,"time":"2025-11-19T17:15:24Z","temp":-30.13,"pressure":208.84,"speed":27.73},{"lon":-107.765739,"lat":43.360474,"alt":11808.6,"time":"2025-11-19T17:16:14Z","temp":-29.75,"pressure":203.44,"speed":37.94},{"lon":-107.756706,"lat":43.360882,"alt":12040.1,"time":"2025-11-19T17:17:04Z","temp":-29.25,"pressure":196.34,"speed":30.54},{"lon":-107.747428,"lat":43.360481,"alt":12218.8,"time":"2025-11-19T17:17:54Z","temp":-29.63,"pressure":190.98,"speed":28.77},{"lon":-107.739418,"lat":43.361744,"alt":12378.9,"time":"2025-11-19T17:18:44Z","temp":-30.06,"pressure":186.42,"speed":25.46},{"lon":-107.7313,"lat":43.363071,"alt":12540.7,"time":"2025-11-19T17:19:34Z","temp":-28.63,"pressure":181.83,"speed":32.8},{"lon":-107.723129,"lat":43.364948,"alt":12702.7,"time":"2025-11-19T17:20:24Z","temp":-28.69,"pressure":177.38,"speed":22.91},{"lon":-107.716712,"lat":43.366707,"alt":12883.2,"time":"2025-11-19T17:21:14Z","temp":-28.19,"pressure":172.51,"speed":21.15},{"lon":-107.711082,"lat":43.368366,"alt":13059.0,"time":"2025-11-19T17:22:04Z","temp":-28.56,"pressure":167.89,"speed":26.61},{"lon":-107.705146,"lat":43.369759,"alt":13231.9,"time":"2025-11-19T17:22:54Z","temp":-27.06,"pressure":163.56,"speed":25.55},{"lon":-107.698661,"lat":43.371468,"alt":13416.1,"time":"2025-11-19T17:23:44Z","temp":-27.69,"pressure":158.91,"speed":30.08},{"lon":-107.692237,"lat":43.374039,"alt":13633.6,"time":"2025-11-19T17:24:34Z","temp":-28.69,"pressure":153.7,"speed":29.86},{"lon":-107.684814,"lat":43.373348,"alt":13835.0,"time":"2025-11-19T17:25:24Z","temp":-27.38,"pressure":149.01,"speed":25.81},{"lon":-107.678695,"lat":43.371914,"alt":14009.5,"time":"2025-11-19T17:26:14Z","temp":-27.13,"pressure":145.02,"speed":17.54},{"lon":-107.673553,"lat":43.371418,"alt":14189.6,"time":"2025-11-19T17:27:04Z","temp":-27.81,"pressure":141.0,"speed":20.03},{"lon":-107.667579,"lat":43.371029,"alt":14363.1,"time":"2025-11-19T17:27:54Z","temp":-27.0,"pressure":137.13,"speed":22.63},{"lon":-107.659957,"lat":43.36935,"alt":14536.8,"time":"2025-11-19T17:28:44Z","temp":-24.63,"pressure":133.57,"speed":36.1},{"lon":-107.651451,"lat":43.367374,"alt":14698.8,"time":"2025-11-19T17:29:34Z","temp":-26.63,"pressure":130.27,"speed":28.73},{"lon":-107.643669,"lat":43.365047,"alt":14866.0,"time":"2025-11-19T17:30:24Z","temp":-25.88,"pressure":126.93,"speed":28.8},{"lon":-107.63665,"lat":43.363605,"alt":15049.5,"time":"2025-11-19T17:31:14Z","temp":-24.94,"pressure":123.29,"speed":19.19},{"lon":-107.63179,"lat":43.361729,"alt":15233.4,"time":"2025-11-19T17:32:04Z","temp":-25.75,"pressure":119.81,"speed":19.84},{"lon":-107.626777,"lat":43.360142,"alt":15408.0,"time":"2025-11-19T17:32:54Z","temp":-24.63,"pressure":116.59,"speed":19.28},{"lon":-107.622398,"lat":43.359219,"alt":15571.0,"time":"2025-11-19T17:33:44Z","temp":-24.44,"pressure":113.67,"speed":19.51},{"lon":-107.617889,"lat":43.358356,"alt":15746.0,"time":"2025-11-19T17:34:34Z","temp":-24.56,"pressure":110.61,"speed":16.3},{"lon":-107.612304,"lat":43.358555,"alt":15926.2,"time":"2025-11-19T17:35:24Z","temp":-25.69,"pressure":107.48,"speed":20.44},{"lon":-107.607879,"lat":43.357975,"alt":16114.7,"time":"2025-11-19T17:36:14Z","temp":-24.94,"pressure":104.36,"speed":13.99},{"lon":-107.604248,"lat":43.357422,"alt":16300.9,"time":"2025-11-19T17:37:04Z","temp":-23.81,"pressure":101.36,"speed":19.67},{"lon":-107.598762,"lat":43.357788,"alt":16496.4,"time":"2025-11-19T17:37:54Z","temp":-24.19,"pressure":98.31,"speed":20.65},{"lon":-107.591766,"lat":43.35817,"alt":16692.6,"time":"2025-11-19T17:38:44Z","temp":-23.13,"pressure":95.34,"speed":27.03},{"lon":-107.584442,"lat":43.35931,"alt":16881.2,"time":"2025-11-19T17:39:34Z","temp":-23.63,"pressure":92.53,"speed":22.66},{"lon":-107.578582,"lat":43.359985,"alt":17060.3,"time":"2025-11-19T17:40:24Z","temp":-23.06,"pressure":89.95,"speed":26.02},{"lon":-107.571029,"lat":43.360302,"alt":17244.6,"time":"2025-11-19T17:41:14Z","temp":-22.0,"pressure":87.42,"speed":29.39},{"lon":-107.562744,"lat":43.359497,"alt":17431.7,"time":"2025-11-19T17:42:04Z","temp":-21.44,"pressure":84.86,"speed":29.47},{"lon":-107.555778,"lat":43.357689,"alt":17621.4,"time":"2025-11-19T17:42:54Z","temp":-21.69,"pressure":82.32,"speed":27.29},{"lon":-107.548614,"lat":43.356258,"alt":17807.4,"time":"2025-11-19T17:43:44Z","temp":-20.56,"pressure":79.96,"speed":25.81},{"lon":-107.543632,"lat":43.355419,"alt":17990.0,"time":"2025-11-19T17:44:34Z","temp":-21.0,"pressure":77.65,"speed":20.46},{"lon":-107.538734,"lat":43.354946,"alt":18167.9,"time":"2025-11-19T17:45:24Z","temp":-19.5,"pressure":75.52,"speed":22.59},{"lon":-107.533645,"lat":43.354794,"alt":18353.9,"time":"2025-11-19T17:46:14Z","temp":-19.38,"pressure":73.05,"speed":20.83},{"lon":-107.52967,"lat":43.354443,"alt":18542.7,"time":"2025-11-19T17:47:04Z","temp":-19.63,"pressure":71.12,"speed":11.15},{"lon":-107.525215,"lat":43.354168,"alt":18733.1,"time":"2025-11-19T17:47:54Z","temp":-19.81,"pressure":69.02,"speed":15.87},{"lon":-107.52082,"lat":43.353588,"alt":18915.5,"time":"2025-11-19T17:48:44Z","temp":-18.81,"pressure":67.05,"speed":16.13},{"lon":-107.516777,"lat":43.353394,"alt":19132.0,"time":"2025-11-19T17:49:34Z","temp":-18.81,"pressure":64.84,"speed":11.75},{"lon":-107.513359,"lat":43.353359,"alt":19335.1,"time":"2025-11-19T17:50:24Z","temp":-17.94,"pressure":62.78,"speed":11.73},{"lon":-107.511085,"lat":43.351921,"alt":19543.7,"time":"2025-11-19T17:51:14Z","temp":-18.75,"pressure":60.73,"speed":8.41},{"lon":-107.510055,"lat":43.349121,"alt":19741.3,"time":"2025-11-19T17:52:04Z","temp":-17.69,"pressure":58.88,"speed":10.42},{"lon":-107.509475,"lat":43.347729,"alt":19948.7,"time":"2025-11-19T17:52:54Z","temp":-17.44,"pressure":56.92,"speed":3.85},{"lon":-107.508819,"lat":43.346565,"alt":20148.8,"time":"2025-11-19T17:53:44Z","temp":-17.06,"pressure":55.15,"speed":7.68},{"lon":-107.507957,"lat":43.345768,"alt":20345.4,"time":"2025-11-19T17:54:34Z","temp":-16.5,"pressure":53.47,"speed":9.19},{"lon":-107.506561,"lat":43.345547,"alt":20535.3,"time":"2025-11-19T17:55:24Z","temp":-15.88,"pressure":51.87,"speed":5.07},{"lon":-107.507179,"lat":43.343952,"alt":20729.9,"time":"2025-11-19T17:56:14Z","temp":-15.38,"pressure":50.35,"speed":5.89},{"lon":-107.506378,"lat":43.342773,"alt":20927.2,"time":"2025-11-19T17:57:04Z","temp":-14.69,"pressure":48.8,"speed":6.39},{"lon":-107.505027,"lat":43.340942,"alt":21126.8,"time":"2025-11-19T17:57:54Z","temp":-14.31,"pressure":47.25,"speed":14.7},{"lon":-107.506507,"lat":43.339211,"alt":21330.7,"time":"2025-11-19T17:58:44Z","temp":-13.75,"pressure":45.54,"speed":11.47},{"lon":-107.506965,"lat":43.338802,"alt":21522.8,"time":"2025-11-19T17:59:34Z","temp":-13.13,"pressure":44.42,"speed":6.76},{"lon":-107.506172,"lat":43.338249,"alt":21713.5,"time":"2025-11-19T18:00:24Z","temp":-12.56,"pressure":43.11,"speed":7.44},{"lon":-107.506301,"lat":43.336929,"alt":21913.0,"time":"2025-11-19T18:01:14Z","temp":-12.25,"pressure":41.78,"speed":14.49},{"lon":-107.508369,"lat":43.334408,"alt":22125.1,"time":"2025-11-19T18:02:04Z","temp":-11.44,"pressure":40.34,"speed":15.66},{"lon":-107.510673,"lat":43.332756,"alt":22340.6,"time":"2025-11-19T18:02:54Z","temp":-10.88,"pressure":39.08,"speed":5.45},{"lon":-107.512435,"lat":43.332829,"alt":22547.8,"time":"2025-11-19T18:03:44Z","temp":-10.56,"pressure":37.85,"speed":9.02},{"lon":-107.513038,"lat":43.33226,"alt":22751.1,"time":"2025-11-19T18:04:34Z","temp":-10.38,"pressure":36.61,"speed":3.75},{"lon":-107.514694,"lat":43.331135,"alt":22942.9,"time":"2025-11-19T18:05:24Z","temp":-9.56,"pressure":33.9,"speed":10.59},{"lon":-107.516944,"lat":43.330055,"alt":23155.0,"time":"2025-11-19T18:06:14Z","temp":-8.88,"pressure":34.33,"speed":9.01},{"lon":-107.519187,"lat":43.329052,"alt":23368.8,"time":"2025-11-19T18:07:04Z","temp":-8.38,"pressure":33.26,"speed":8.37},{"lon":-107.520034,"lat":43.327671,"alt":23575.6,"time":"2025-11-19T18:07:54Z","temp":-7.94,"pressure":32.21,"speed":12.88},{"lon":-107.521568,"lat":43.325684,"alt":23774.5,"time":"2025-11-19T18:08:44Z","temp":-7.38,"pressure":28.28,"speed":14.19},{"lon":-107.522918,"lat":43.324486,"alt":23968.8,"time":"2025-11-19T18:09:34Z","temp":-6.69,"pressure":30.32,"speed":15.21},{"lon":-107.525588,"lat":43.321556,"alt":24168.6,"time":"2025-11-19T18:10:24Z","temp":-6.13,"pressure":29.42,"speed":13.11},{"lon":-107.526466,"lat":43.319115,"alt":24372.0,"time":"2025-11-19T18:11:14Z","temp":-5.44,"pressure":28.41,"speed":18.5},{"lon":-107.52803,"lat":43.316795,"alt":24594.2,"time":"2025-11-19T18:12:04Z","temp":-4.88,"pressure":27.53,"speed":13.33},{"lon":-107.531623,"lat":43.315819,"alt":24818.1,"time":"2025-11-19T18:12:54Z","temp":-4.25,"pressure":26.58,"speed":12.99},{"lon":-107.533645,"lat":43.314812,"alt":25037.7,"time":"2025-11-19T18:13:44Z","temp":-3.69,"pressure":25.68,"speed":9.37},{"lon":-107.536308,"lat":43.313686,"alt":25248.5,"time":"2025-11-19T18:14:34Z","temp":-3.38,"pressure":24.86,"speed":15.34},{"lon":-107.538978,"lat":43.31237,"alt":25449.0,"time":"2025-11-19T18:15:24Z","temp":-3.0,"pressure":24.09,"speed":17.27},{"lon":-107.541961,"lat":43.309521,"alt":25651.9,"time":"2025-11-19T18:16:14Z","temp":-2.81,"pressure":23.34,"speed":23.47},{"lon":-107.546028,"lat":43.304939,"alt":25868.8,"time":"2025-11-19T18:17:04Z","temp":-2.75,"pressure":22.59,"speed":26.02},{"lon":-107.552688,"lat":43.300072,"alt":26071.8,"time":"2025-11-19T18:17:54Z","temp":-2.75,"pressure":21.89,"speed":35.97},{"lon":-107.559181,"lat":43.296127,"alt":26271.5,"time":"2025-11-19T18:18:44Z","temp":-2.63,"pressure":21.25,"speed":25.07},{"lon":-107.56546,"lat":43.292336,"alt":26479.8,"time":"2025-11-19T18:19:34Z","temp":-2.38,"pressure":20.55,"speed":32.29},{"lon":-107.572425,"lat":43.288898,"alt":26693.3,"time":"2025-11-19T18:20:24Z","temp":-2.06,"pressure":19.92,"speed":27.06},{"lon":-107.580841,"lat":43.285114,"alt":26907.1,"time":"2025-11-19T18:21:14Z","temp":-1.75,"pressure":19.3,"speed":37.85},{"lon":-107.589729,"lat":43.280785,"alt":27117.4,"time":"2025-11-19T18:22:04Z","temp":-1.31,"pressure":18.68,"speed":37.84},{"lon":-107.597457,"lat":43.276653,"alt":27306.1,"time":"2025-11-19T18:22:54Z","temp":-0.94,"pressure":18.15,"speed":34.8},{"lon":-107.604782,"lat":43.272469,"alt":27485.0,"time":"2025-11-19T18:23:44Z","temp":-0.44,"pressure":17.69,"speed":40.69},{"lon":-107.612922,"lat":43.267872,"alt":27667.7,"time":"2025-11-19T18:24:34Z","temp":0.0,"pressure":17.2,"speed":37.3},{"lon":-107.620918,"lat":43.264519,"alt":27861.4,"time":"2025-11-19T18:25:24Z","temp":0.5,"pressure":16.68,"speed":31.83},{"lon":-107.629882,"lat":43.261684,"alt":28072.1,"time":"2025-11-19T18:26:14Z","temp":1.0,"pressure":16.26,"speed":29.71},{"lon":-107.636459,"lat":43.258904,"alt":28274.6,"time":"2025-11-19T18:27:04Z","temp":1.44,"pressure":15.73,"speed":24.08},{"lon":-107.642738,"lat":43.255875,"alt":28472.6,"time":"2025-11-19T18:27:54Z","temp":1.88,"pressure":15.31,"speed":26.94},{"lon":-107.648162,"lat":43.252174,"alt":28648.2,"time":"2025-11-19T18:28:44Z","temp":2.25,"pressure":14.92,"speed":32.1},{"lon":-107.652816,"lat":43.247307,"alt":28220.6,"time":"2025-11-19T18:29:29Z","temp":0.94,"pressure":15.71,"speed":20.82},{"lon":-107.660804,"lat":43.243618,"alt":25890.5,"time":"2025-11-19T18:30:19Z","temp":-4.56,"pressure":22.43,"speed":38.28},{"lon":-107.662811,"lat":43.241001,"alt":23934.4,"time":"2025-11-19T18:31:09Z","temp":-8.5,"pressure":30.38,"speed":5.64},{"lon":-107.665008,"lat":43.239998,"alt":22214.3,"time":"2025-11-19T18:31:59Z","temp":-13.19,"pressure":39.98,"speed":20.24},{"lon":-107.66468,"lat":43.238914,"alt":20687.6,"time":"2025-11-19T18:32:49Z","temp":-18.06,"pressure":50.8,"speed":11.89},{"lon":-107.663673,"lat":43.23806,"alt":19272.7,"time":"2025-11-19T18:33:39Z","temp":-21.88,"pressure":63.35,"speed":14.68},{"lon":-107.659248,"lat":43.238182,"alt":18008.0,"time":"2025-11-19T18:34:29Z","temp":-26.44,"pressure":77.6,"speed":11.68},{"lon":-107.652786,"lat":43.237118,"alt":16863.1,"time":"2025-11-19T18:35:19Z","temp":-29.5,"pressure":92.63,"speed":24.07},{"lon":-107.646942,"lat":43.237225,"alt":15822.0,"time":"2025-11-19T18:36:09Z","temp":-33.0,"pressure":109.19,"speed":24.09},{"lon":-107.64196,"lat":43.236458,"alt":14895.9,"time":"2025-11-19T18:36:59Z","temp":-33.0,"pressure":126.36,"speed":21.45},{"lon":-107.635139,"lat":43.236034,"alt":14008.2,"time":"2025-11-19T18:37:49Z","temp":-35.19,"pressure":144.81,"speed":29.91},{"lon":-107.626464,"lat":43.235237,"alt":13140.6,"time":"2025-11-19T18:38:39Z","temp":-35.38,"pressure":165.75,"speed":39.72},{"lon":-107.618896,"lat":43.237541,"alt":12346.8,"time":"2025-11-19T18:39:29Z","temp":-36.13,"pressure":187.04,"speed":23.64},{"lon":-107.611015,"lat":43.239658,"alt":11586.0,"time":"2025-11-19T18:40:19Z","temp":-37.56,"pressure":210.34,"speed":32.07},{"lon":-107.601593,"lat":43.24271,"alt":10848.6,"time":"2025-11-19T18:41:09Z","temp":-38.88,"pressure":235.86,"speed":42.2},{"lon":-107.590995,"lat":43.247601,"alt":10146.2,"time":"2025-11-19T18:41:59Z","temp":-39.75,"pressure":262.75,"speed":37.7},{"lon":-107.576515,"lat":43.251186,"alt":9488.6,"time":"2025-11-19T18:42:49Z","temp":-40.63,"pressure":290.48,"speed":63.15},{"lon":-107.559371,"lat":43.254841,"alt":8859.3,"time":"2025-11-19T18:43:39Z","temp":-39.19,"pressure":319.52,"speed":76.09},{"lon":-107.542884,"lat":43.258869,"alt":8246.4,"time":"2025-11-19T18:44:29Z","temp":-36.75,"pressure":350.14,"speed":57.38},{"lon":-107.526924,"lat":43.262085,"alt":7659.0,"time":"2025-11-19T18:45:19Z","temp":-33.63,"pressure":381.11,"speed":63.54},{"lon":-107.513252,"lat":43.265446,"alt":7104.8,"time":"2025-11-19T18:46:09Z","temp":-30.19,"pressure":412.46,"speed":39.94},{"lon":-107.501548,"lat":43.268684,"alt":6571.4,"time":"2025-11-19T18:46:59Z","temp":-26.56,"pressure":444.24,"speed":44.33},{"lon":-107.490982,"lat":43.271763,"alt":6058.9,"time":"2025-11-19T18:47:49Z","temp":-22.94,"pressure":476.36,"speed":45.68},{"lon":-107.482681,"lat":43.274349,"alt":5565.8,"time":"2025-11-19T18:48:39Z","temp":-19.63,"pressure":508.81,"speed":41.21},{"lon":-107.473457,"lat":43.276325,"alt":5093.5,"time":"2025-11-19T18:49:29Z","temp":-16.88,"pressure":541.71,"speed":38.29},{"lon":-107.465576,"lat":43.278278,"alt":4635.2,"time":"2025-11-19T18:50:19Z","temp":-14.5,"pressure":575.5,"speed":23.94},{"lon":-107.458007,"lat":43.279385,"alt":4195.4,"time":"2025-11-19T18:51:09Z","temp":-11.63,"pressure":609.29,"speed":39.82},{"lon":-107.451499,"lat":43.280567,"alt":3756.3,"time":"2025-11-19T18:51:59Z","temp":-8.81,"pressure":644.73,"speed":25.37},{"lon":-107.447608,"lat":43.282146,"alt":3328.5,"time":"2025-11-19T18:52:49Z","temp":-6.31,"pressure":680.68,"speed":23.53},{"lon":-107.445869,"lat":43.284092,"alt":2925.0,"time":"2025-11-19T18:53:39Z","temp":-3.75,"pressure":716.18,"speed":5.18},{"lon":-107.445602,"lat":43.285042,"alt":2503.0,"time":"2025-11-19T18:54:29Z","temp":-1.19,"pressure":754.64,"speed":4.87},{"lon":-107.445571,"lat":43.286198,"alt":2094.6,"time":"2025-11-19T18:55:19Z","temp":1.19,"pressure":793.29,"speed":4.23}];
+
+    // 2. Initialize Cesium Viewer
+    // We use OpenStreetMap as the imagery provider to avoid requiring an access token.
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      imageryProvider: new Cesium.OpenStreetMapImageryProvider({
+        url : 'https://a.tile.openstreetmap.org/'
+      }),
+      baseLayerPicker: false,
+      geocoder: false,
+      homeButton: false,
+      sceneModePicker: true,
+      navigationHelpButton: false,
+      animation: true,
+      timeline: true,
+      fullscreenButton: true,
+      terrainProvider: undefined // Disable terrain to avoid Ion token errors
+    });
+
+    // 3. Process Data into Cesium Properties
+    // We create a "SampledPositionProperty" which interpolates the position over time
+    const positionProperty = new Cesium.SampledPositionProperty();
+    const startTime = Cesium.JulianDate.fromIso8601(flightData[0].time);
+    const stopTime = Cesium.JulianDate.fromIso8601(flightData[flightData.length - 1].time);
+
+    flightData.forEach(point => {
+      const time = Cesium.JulianDate.fromIso8601(point.time);
+      const position = Cesium.Cartesian3.fromDegrees(point.lon, point.lat, point.alt);
+      positionProperty.addSample(time, position);
+    });
+
+    // 4. Configure the Clock
+    viewer.clock.startTime = startTime.clone();
+    viewer.clock.stopTime = stopTime.clone();
+    viewer.clock.currentTime = startTime.clone();
+    viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP;
+    viewer.clock.multiplier = 100; // Speed up time by default
+    viewer.timeline.zoomTo(startTime, stopTime);
+
+    // 5. Add the Balloon Entity
+    const balloonEntity = viewer.entities.add({
+      name: 'Weather Balloon',
+      availability: new Cesium.TimeIntervalCollection([new Cesium.TimeInterval({
+        start: startTime,
+        stop: stopTime
+      })]),
+      position: positionProperty,
+      point: {
+        pixelSize: 15,
+        color: Cesium.Color.WHITE,
+        outlineColor: Cesium.Color.DEEPSKYBLUE,
+        outlineWidth: 2
+      },
+      // Trail
+      path: {
+        resolution: 1,
+        material: new Cesium.PolylineGlowMaterialProperty({
+          glowPower: 0.1,
+          color: Cesium.Color.CYAN
+        }),
+        width: 10
+      }
+    });
+
+    // 6. Camera Controls
+    function trackBalloon() {
+      viewer.trackedEntity = balloonEntity;
+      document.getElementById('btn-track').classList.add('active');
+    }
+
+    function viewWholeFlight() {
+      viewer.trackedEntity = undefined;
+      document.getElementById('btn-track').classList.remove('active');
+      viewer.flyTo(balloonEntity, {
+        duration: 2,
+        offset: new Cesium.HeadingPitchRange(0, -Cesium.Math.toRadians(45), 50000)
+      });
+    }
+
+    // Set initial view
+    viewWholeFlight();
+
+    // 7. Dashboard Update Logic
+    // We listen to the clock tick, find the current data point, and update the HTML.
+    viewer.clock.onTick.addEventListener(function(clock) {
+      const currentIso = Cesium.JulianDate.toIso8601(clock.currentTime);
+      
+      // Find the closest data point in our array based on time
+      // Simple linear search is fast enough for ~170 points. 
+      // For larger datasets, we would use binary search.
+      let closestPoint = flightData[0];
+      let minDiff = Infinity;
+
+      // Convert current Cesium time to JS Date for comparison
+      const currentJsDate = new Date(currentIso).getTime();
+
+      for (let i = 0; i < flightData.length; i++) {
+        const pointDate = new Date(flightData[i].time).getTime();
+        const diff = Math.abs(currentJsDate - pointDate);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestPoint = flightData[i];
+        }
+      }
+
+      // Update HTML
+      document.getElementById('disp-alt').innerText = closestPoint.alt.toFixed(1) + " m";
+      document.getElementById('disp-speed').innerText = closestPoint.speed.toFixed(1) + " mph";
+      document.getElementById('disp-temp').innerText = closestPoint.temp.toFixed(1) + " °C";
+      document.getElementById('disp-press').innerText = closestPoint.pressure.toFixed(1) + " mBar";
+    });
+
+  </script>
+</body>
+</html>
